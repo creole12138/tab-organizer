@@ -126,10 +126,10 @@ body { background: light-dark(#fffaf2,#17141d); }
   isolation: isolate;
   background: linear-gradient(146deg, light-dark(#ffffffad,#211c2cde),
     light-dark(#fffaf854,#261e31bc) 64%, light-dark(#fff6dc69,#302537b0));
-  border: 1px solid light-dark(#e0b7508f,#ac805f9c);
+  border: 1px solid light-dark(#e0b7508f,#56789f9c);
   border-radius: 18px;
   backdrop-filter: blur(18px) saturate(137%);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 light-dark(#ffd66959,#ffc56829),
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 light-dark(#ffd66959,#79b5de38),
     0 8px 22px light-dark(#684b1512,#0b070c59);
   transition: box-shadow 220ms ease;
 }
@@ -151,8 +151,8 @@ body { background: light-dark(#fffaf2,#17141d); }
   z-index: -1;
   inset: 0;
   background: radial-gradient(82px circle at var(--tc-light-x, 50%) var(--tc-light-y, 32%),
-    light-dark(#fffef4,#ffe2a15c) 0%, light-dark(#ffe797bd,#efb96542) 21%,
-    light-dark(#ffe48b4d,#e2a94524) 53%, transparent 100%);
+    light-dark(#fffef4,#bdeaff9c) 0%, light-dark(#ffe797bd,#79b5de6b) 21%,
+    light-dark(#ffe48b4d,#56789f40) 53%, transparent 100%);
   opacity: 0;
   transition: opacity 240ms ease;
 }
@@ -160,8 +160,10 @@ body { background: light-dark(#fffaf2,#17141d); }
 #tab-cabinet .cardbox::after {
   inset: -1px;
   padding: 1.5px;
-  background: conic-gradient(from var(--tc-rim-angle), #c38c1517 0deg, #efb82055 135deg,
-    #f3bb35 210deg, #fff7c6 242deg, #ffcd4d 261deg, #c38c1517 319deg);
+  background: conic-gradient(from var(--tc-rim-angle),
+    light-dark(#c38c1517,#3c668117) 0deg, light-dark(#efb82055,#56789f80) 135deg,
+    light-dark(#f3bb35,#79b5de) 210deg, light-dark(#fff7c6,#bdeaff) 242deg,
+    light-dark(#ffcd4d,#79b5de) 261deg, light-dark(#c38c1517,#3c668117) 319deg);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   opacity: .62;
@@ -169,7 +171,8 @@ body { background: light-dark(#fffaf2,#17141d); }
 }
 
 #tab-cabinet .cardbox:focus-within {
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px #e6b9406e, 0 8px 22px #684b1520;
+  box-shadow: inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px light-dark(#e6b9406e,#79b5de80), 0 8px 22px light-dark(#684b1520,#0b070c59);
 }
 
 #tab-cabinet button.remove {
@@ -198,7 +201,8 @@ body { background: light-dark(#fffaf2,#17141d); }
 
 @media (any-hover: hover) and (any-pointer: fine) {
   #tab-cabinet .cardbox[data-spotlight] {
-    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 15px #f5c74c4f, 0 10px 26px #684b1520;
+    box-shadow: inset 0 1px 0 var(--glass-highlight),
+      0 0 15px light-dark(#f5c74c4f,#79b5de66), 0 10px 26px light-dark(#684b1520,#0b070c59);
   }
   #tab-cabinet .cardbox[data-spotlight]::before { opacity: 1; }
   #tab-cabinet .cardbox[data-spotlight]::after {
