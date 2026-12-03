@@ -1,6 +1,6 @@
 # tab-organizer
 
-![tab-organizer 图标](icons/icon-48.png)
+<img src="docs/tab-organizer-t.png" alt="tab-organizer 的渐变小写 t Logo" width="64" height="64">
 
 把 Chrome 新标签页变成标签页和书签整理台。左侧按 Chrome 原生页签分组和网站列出已打开页面，右侧按自建分组和网站整理书签。
 
