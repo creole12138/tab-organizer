@@ -55,6 +55,38 @@ function toast(message) {
   toastTimer = setTimeout(() => { $('#tc-toast').textContent = ''; }, 4500);
 }
 
+const appearance = $('#tc-appearance');
+
+function applyAppearance(value) {
+  const theme = value === 'light' || value === 'dark' ? value : 'system';
+  document.documentElement.dataset.appearance = theme;
+  appearance.value = theme;
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.appearance) applyAppearance(changes.appearance.newValue);
+});
+
+chrome.storage.local.get('appearance').then(({appearance: saved}) => {
+  applyAppearance(saved);
+}).catch(() => {
+  applyAppearance('system');
+}).finally(() => {
+  appearance.disabled = false;
+});
+
+appearance.addEventListener('change', async () => {
+  const previous = document.documentElement.dataset.appearance;
+  const next = appearance.value;
+  applyAppearance(next);
+  try {
+    await chrome.storage.local.set({appearance: next});
+  } catch {
+    if (appearance.value === next) applyAppearance(previous);
+    toast('无法保存外观设置。');
+  }
+});
+
 function form(context, name = '') {
   let fields;
   let submit = '保存';

@@ -17,7 +17,20 @@
     <div class="cards" id="tc-tabs"></div>
   </section>
   <section aria-labelledby="tc-saved">
-    <header class="column-head"><div><h2 id="tc-saved">我的书签</h2><p id="tc-book-count"></p></div><button class="new" type="button" data-action="new">＋ 新建分组</button></header>
+    <header class="column-head">
+      <div><h2 id="tc-saved">我的书签</h2><p id="tc-book-count"></p></div>
+      <div class="column-tools">
+        <label class="appearance" for="tc-appearance">
+          <span>外观</span>
+          <select id="tc-appearance" disabled>
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select>
+        </label>
+        <button class="new" type="button" data-action="new">＋ 新建分组</button>
+      </div>
+    </header>
     <div id="tc-create"></div><div class="cards" id="tc-books"></div>
   </section>
 </main>
