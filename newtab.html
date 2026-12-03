@@ -12,6 +12,16 @@
 <main id="tab-cabinet">
   <div class="color-field" aria-hidden="true"><span></span></div>
   <div id="tc-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <header class="page-tools">
+    <label class="appearance" for="tc-appearance">
+      <span>外观</span>
+      <select id="tc-appearance" disabled>
+        <option value="system">跟随系统</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+      </select>
+    </label>
+  </header>
   <section aria-labelledby="tc-live">
     <header class="column-head"><div><h2 id="tc-live">已打开的标签页</h2><p id="tc-count"></p></div></header>
     <div class="cards" id="tc-tabs"></div>
@@ -19,17 +29,7 @@
   <section aria-labelledby="tc-saved">
     <header class="column-head">
       <div><h2 id="tc-saved">我的书签</h2><p id="tc-book-count"></p></div>
-      <div class="column-tools">
-        <label class="appearance" for="tc-appearance">
-          <span>外观</span>
-          <select id="tc-appearance" disabled>
-            <option value="system">跟随系统</option>
-            <option value="light">浅色</option>
-            <option value="dark">深色</option>
-          </select>
-        </label>
-        <button class="new" type="button" data-action="new">＋ 新建分组</button>
-      </div>
+      <button class="new" type="button" data-action="new">＋ 新建分组</button>
     </header>
     <div id="tc-create"></div><div class="cards" id="tc-books"></div>
   </section>

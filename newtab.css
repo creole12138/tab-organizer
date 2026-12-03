@@ -207,11 +207,12 @@ body { background: light-dark(#fffaf2,#17141d); }
   }
 }
 
-#tab-cabinet .column-tools {
+#tab-cabinet .page-tools {
+  grid-column: 1 / -1;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+  justify-content: flex-end;
+  padding-inline: 2px;
+  margin-bottom: -8px;
 }
 
 #tab-cabinet .appearance {
