@@ -7,12 +7,20 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="stylesheet" href="newtab.css">
 <script src="newtab.js" defer></script>
+<script src="organizer-data.js" defer></script>
+<script src="organize.js" defer></script>
 </head>
 <body>
 <main id="tab-cabinet">
   <div class="color-field" aria-hidden="true"><span></span></div>
   <div id="tc-toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <header class="page-tools">
+    <div class="global-actions">
+      <button type="button" data-tool="search">搜索</button>
+      <button type="button" data-tool="sessions">会话</button>
+      <button type="button" data-tool="next">待办</button>
+      <button type="button" data-tool="shortcuts">快捷链接</button>
+    </div>
     <label class="appearance" for="tc-appearance">
       <span>外观</span>
       <select id="tc-appearance" disabled>
@@ -23,16 +31,32 @@
     </label>
   </header>
   <section aria-labelledby="tc-live">
-    <header class="column-head"><div><h2 id="tc-live">已打开的标签页</h2><p id="tc-count"></p></div></header>
+    <header class="column-head">
+      <div><h2 id="tc-live">已打开的标签页</h2><p id="tc-count"></p></div>
+      <div class="header-actions">
+        <button type="button" data-tool="manage-tabs">整理</button>
+        <button type="button" data-tool="save-session">保存会话</button>
+        <button type="button" data-tool="privacy" aria-pressed="false">隐私遮罩</button>
+      </div>
+    </header>
     <div class="cards" id="tc-tabs"></div>
   </section>
   <section aria-labelledby="tc-saved">
     <header class="column-head">
       <div><h2 id="tc-saved">我的书签</h2><p id="tc-book-count"></p></div>
-      <button class="new" type="button" data-action="new">＋ 新建分组</button>
+      <div class="header-actions">
+        <button type="button" data-tool="book-tools">筛选与布局</button>
+        <button type="button" data-tool="bookmark-duplicates">书签去重</button>
+        <button class="new" type="button" data-action="new">＋ 新建分组</button>
+      </div>
     </header>
     <div id="tc-create"></div><div class="cards" id="tc-books"></div>
   </section>
+  <dialog id="tc-organizer-dialog" aria-labelledby="tc-dialog-title">
+    <header><h2 id="tc-dialog-title"></h2><button type="button" data-tool="dismiss" aria-label="关闭窗口">×</button></header>
+    <div id="tc-dialog-content"></div>
+    <p id="tc-dialog-status" role="status"></p>
+  </dialog>
 </main>
 </body>
 </html>

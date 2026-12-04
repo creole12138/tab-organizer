@@ -129,9 +129,10 @@ function pageRow(pages, live) {
     ? button('dedupe', '关闭' + (pages.length - 1) + '个重复页面', page.id, 'clean') : '';
   const close = live
     ? button('close-tab', '×', page.id, 'remove', '关闭标签页：' + (page.title || page.url || '无标题')) : '';
-  return '<div class="page"><div class="page-line"><div class="label">' + titleMarkup(page, live) +
+  return '<div class="page" draggable="true" data-organizer-drag="' + (live ? 'tab:' : 'bookmark:') +
+    escapeHtml(page.id) + '"><div class="page-line"><div class="label">' + titleMarkup(page, live) +
     '<span class="address" title="' + escapeHtml(page.url) + '">' + escapeHtml(page.url) +
-    '</span></div>' + (live ? '<div class="head-actions">' + save + close + '</div>' : '') +
+    '</span></div><div class="head-actions">' + save + close + (globalThis.organizer?.pageButton(page, live) || '') + '</div>' +
     '</div>' + clean + (saving ? form('save') : '') + '</div>';
 }
 
@@ -148,27 +149,35 @@ function render() {
   $('#tc-count').textContent = tabs.length + ' 个标签页';
   $('#tc-tabs').innerHTML = Array.from(groupBy(tabs, tab => tab.groupId), ([id, entries]) => {
     const group = nativeGroups.find(value => value.id === id);
-    if (!group) return '<article class="cardbox">' + websiteCards(entries, true) + '</article>';
+    if (!group) return '<article class="cardbox" data-organizer-drop="group:ungroup">' + websiteCards(entries, true) + '</article>';
     const title = group.title || '未命名分组';
     const edit = editor?.action === 'rename-native' && editor.id === String(id);
-    return '<article class="cardbox native" style="--group-color:' + (colorByGroup[group.color] || colorByGroup.grey) +
+    return '<article class="cardbox native" data-organizer-drop="group:' + id + '" style="--group-color:' + (colorByGroup[group.color] || colorByGroup.grey) +
       '"><div class="cardhead"><div class="label"><h3>' + escapeHtml(title) +
-      '</h3><p class="meta">Chrome 页签分组</p></div>' +
-      button('rename-native', '✎', id, 'rename', '编辑分组名称：' + title) + '</div>' +
+      '</h3><p class="meta">Chrome 页签分组</p></div><div class="head-actions group-actions">' +
+      (globalThis.organizer?.nativeButtons(group) || '') +
+      button('rename-native', '✎', id, 'rename', '编辑分组名称：' + title) + '</div></div>' +
       (edit ? form('rename-native', group.title) : '') + websiteCards(entries, true) + '</article>';
   }).join('') || '<article class="cardbox empty">目前没有其他打开的标签页。</article>';
   $('#tc-book-count').textContent = folders.reduce((sum, folder) => sum + folder.children.length, 0) +
     ' 个书签 · ' + folders.length + ' 个分组';
   $('#tc-create').innerHTML = editor?.action === 'new' ? form('new') : '';
-  $('#tc-books').innerHTML = folders.map(folder => {
+  const visibleFolders = globalThis.organizer?.visibleFolders() || folders;
+  $('#tc-books').innerHTML = visibleFolders.map(folder => {
     const edit = editor?.id === folder.id && ['add', 'rename-folder'].includes(editor.action);
-    return '<article class="cardbox"><div class="cardhead"><div class="label"><h3>' + escapeHtml(folder.title) +
+    const color = globalThis.organizer?.folderColor(folder.id);
+    return '<article class="cardbox' + (color ? ' folder-accent" style="--group-color:' + color : '') +
+      '" draggable="true" data-organizer-drag="folder:' + escapeHtml(folder.id) +
+      '" data-organizer-drop="folder:' + escapeHtml(folder.id) + '"><div class="cardhead"><div class="label"><h3>' + escapeHtml(folder.title) +
       '</h3></div><div class="head-actions">' + button('add', '＋ 添加书签', folder.id, 'add') +
+      (globalThis.organizer?.folderButtons(folder) || '') +
       button('rename-folder', '✎', folder.id, 'rename', '编辑分组名称：' + folder.title) +
       button('delete-folder', '×', folder.id, 'remove', '删除书签分组：' + folder.title) +
       '</div></div>' + (edit ? form(editor.action, folder.title) : '') +
+      (globalThis.organizer?.folderDetails(folder) || '') +
       (websiteCards(folder.children, false) || (!edit ? '<p class="empty">分组里还没有书签。</p>' : '')) + '</article>';
   }).join('');
+  globalThis.organizer?.afterRender();
   updateDestination();
 }
 
@@ -214,8 +223,7 @@ async function refresh(preserveEditor = false) {
   if (version !== refreshVersion || (editor && !preserveEditor) || busy) return;
   const fields = editor ? Array.from(cabinet.querySelectorAll('form input, form select')) : [];
   const draft = fields.map(field => ({id: field.id, value: field.value, focused: field === document.activeElement}));
-  tabs = snapshot[0].filter(tab => !tab.incognito && tab.id !== ownTabId &&
-    tab.url !== appTabUrl && tab.url !== 'chrome://newtab/');
+  tabs = snapshot[0].filter(isOrganizerTabCandidate);
   nativeGroups = snapshot[1];
   folders = snapshot[2];
   render();
@@ -228,6 +236,11 @@ async function refresh(preserveEditor = false) {
   updateDestination();
   const focusedField = draft.find(field => field.focused);
   if (focusedField) document.getElementById(focusedField.id)?.focus({preventScroll: true});
+}
+
+function isOrganizerTabCandidate(tab) {
+  return !tab.incognito && tab.id !== ownTabId &&
+    !tab.url?.startsWith(appTabUrl) && !tab.pendingUrl?.startsWith(appTabUrl) && tab.url !== 'chrome://newtab/';
 }
 
 function queueRefresh() {
@@ -494,6 +507,7 @@ cabinet.addEventListener('change', event => {
 });
 
 cabinet.addEventListener('submit', async event => {
+  if (event.target.closest('#tc-organizer-dialog')) return;
   event.preventDefault();
   if (busy || !editor) return;
   busy = true;
