@@ -173,7 +173,7 @@
         option('name','名称',view.sort) + option('recent','最近创建',view.sort) + '</select>') +
       field('布局','<select name="layout">' + option('list','列表',view.layout) + option('grid','网格',view.layout) + '</select>') +
       '<label><input type="checkbox" name="starred"' + (view.starred ? ' checked' : '') + '> 仅显示星标分组</label>' +
-      '<label><input type="checkbox" name="compact"' + (view.compact ? ' checked' : '') + '> 紧凑显示（隐藏网址）</label>', '应用') +
+      '<label><input type="checkbox" name="compact"' + (view.compact ? ' checked' : '') + '> 更紧凑的书签行距</label>', '应用') +
       tool('spaces','管理空间') + tool('reset-view','清除筛选'));
   }
 

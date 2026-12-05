@@ -109,12 +109,31 @@ function form(context, name = '') {
     button('cancel', '取消') + '<p class="status full" role="status"></p></form>';
 }
 
-function titleMarkup(page, live) {
-  const title = escapeHtml(page.title || page.url || '无标题');
-  return live
-    ? '<button type="button" class="link pagetitle" data-action="focus-tab" data-id="' + page.id + '">' + title + '</button>'
-    : '<a class="link pagetitle" href="' + escapeHtml(page.url) + '" title="' + escapeHtml(page.url) + '">' + title + '</a>';
+function pageName(page) {
+  const title = page.title?.trim();
+  if (title && title !== page.url && !/^(https?|chrome|file):\/\//i.test(title)) return title;
+  return page.url ? host(page.url) : '无标题';
 }
+
+function titleMarkup(page, live) {
+  const name = escapeHtml(pageName(page));
+  const domain = host(page.url);
+  const initial = escapeHtml(Array.from(domain.replace(/^www\./i, ''))[0]?.toUpperCase() || '•');
+  const iconUrl = new URL(chrome.runtime.getURL('/_favicon/'));
+  iconUrl.searchParams.set('pageUrl', page.url || '');
+  iconUrl.searchParams.set('size', '32');
+  const icon = '<span class="page-icon" aria-hidden="true"><span>' + initial + '</span>' +
+    (/^https?:\/\//i.test(page.url || '') ? '<img src="' + escapeHtml(iconUrl.href) +
+      '" width="18" height="18" alt="" loading="lazy" decoding="async">' : '') + '</span>';
+  const label = icon + '<span class="page-name">' + name + '</span>';
+  return live
+    ? '<button type="button" class="link pagetitle" title="' + name + '" data-action="focus-tab" data-id="' + page.id + '">' + label + '</button>'
+    : '<a class="link pagetitle" href="' + escapeHtml(page.url) + '" title="' + name + '">' + label + '</a>';
+}
+
+cabinet.addEventListener('error', event => {
+  if (event.target.matches?.('.page-icon img')) event.target.hidden = true;
+}, true);
 
 function pageRow(pages, live) {
   const [page] = pages;
@@ -122,27 +141,27 @@ function pageRow(pages, live) {
   const saved = folders.some(folder => folder.children.some(book => book.url === page.url));
   const label = saved ? '已存为书签' : '存为书签';
   const save = live && /^https?:\/\//i.test(page.url || '')
-    ? button('save', '<span class="bookmark-mark' + (saved ? ' saved' : '') + '" aria-hidden="true"></span>' +
-      '<span class="save-label">' + label + '</span>', page.id, 'save', label)
+    ? button('save', '<span class="bookmark-mark' + (saved ? ' saved' : '') + '" aria-hidden="true"></span>',
+      page.id, 'save', label)
     : '';
+  const copies = pages.length - 1;
   const clean = live && pages.length > 1
-    ? button('dedupe', '关闭' + (pages.length - 1) + '个重复页面', page.id, 'clean') : '';
+    ? button('dedupe', '−' + copies, page.id, 'clean', '关闭' + copies + '个重复页面') : '';
   const close = live
-    ? button('close-tab', '×', page.id, 'remove', '关闭标签页：' + (page.title || page.url || '无标题')) : '';
+    ? button('close-tab', '×', page.id, 'remove', '关闭标签页：' + pageName(page)) : '';
   return '<div class="page" draggable="true" data-organizer-drag="' + (live ? 'tab:' : 'bookmark:') +
-    escapeHtml(page.id) + '"><div class="page-line"><div class="label">' + titleMarkup(page, live) +
-    '<span class="address" title="' + escapeHtml(page.url) + '">' + escapeHtml(page.url) +
-    '</span></div><div class="head-actions">' + save + close + (globalThis.organizer?.pageButton(page, live) || '') + '</div>' +
-    '</div>' + clean + (saving ? form('save') : '') + '</div>';
+    escapeHtml(page.id) + '"><div class="page-line">' + titleMarkup(page, live) +
+    '<div class="head-actions">' + clean + save + close + (globalThis.organizer?.pageButton(page, live) || '') +
+    '</div></div>' + (saving ? form('save') : '') + '</div>';
 }
 
 function websiteCards(pages, live) {
-  return Array.from(groupBy(pages, page => host(page.url)), ([domain, entries]) => {
-    const rows = live ? Array.from(groupBy(entries, page => page.url || page.id).values()) : entries.map(page => [page]);
-    return '<div class="site"><div class="sitehead"><h4>' + escapeHtml(domain) +
-      '</h4><span class="sitecount">' + entries.length + (live ? ' 个标签页' : ' 个书签') +
-      '</span></div>' + rows.map(row => pageRow(row, live)).join('') + '</div>';
-  }).join('');
+  if (!pages.length) return '';
+  const rows = Array.from(groupBy(pages, page => host(page.url)).values(), entries =>
+    live ? Array.from(groupBy(entries, page => page.url || page.id).values()) : entries.map(page => [page])
+  ).flat();
+  return '<div class="page-grid' + (live ? ' live-pages' : '') + '">' +
+    rows.map(row => pageRow(row, live)).join('') + '</div>';
 }
 
 function render() {
